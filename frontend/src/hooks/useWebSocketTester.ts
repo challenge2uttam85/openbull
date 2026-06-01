@@ -44,6 +44,7 @@ interface UseWebSocketTesterReturn {
 }
 
 export function useWebSocketTester(): UseWebSocketTesterReturn {
+  const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
   const [isConnected, setIsConnected] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -140,7 +141,7 @@ export function useWebSocketTester(): UseWebSocketTesterReturn {
 
     try {
       // openbull ships these as session-authed JSON endpoints — no CSRF needed.
-      const configResponse = await fetch("/api/websocket/config", {
+      const configResponse = await fetch(`${BASE}/api/websocket/config`, {
         credentials: "include",
       });
       const configData = await configResponse.json();
@@ -160,7 +161,7 @@ export function useWebSocketTester(): UseWebSocketTesterReturn {
         addMessage("system", { message: "Connected to WebSocket proxy" });
 
         try {
-          const apiKeyResponse = await fetch("/api/websocket/apikey", {
+          const apiKeyResponse = await fetch(`${BASE}/api/websocket/apikey`, {
             credentials: "include",
           });
           const apiKeyData = await apiKeyResponse.json();
