@@ -221,7 +221,7 @@ async def login(data: LoginRequest, request: Request, response: Response, db: As
         httponly=True,
         samesite="lax",
         secure=settings.cookie_secure,
-        path="/",
+        path=get_settings().url_prefix or "/",
     )
 
     return AuthResponse(status="success", message="Login successful")
@@ -262,7 +262,7 @@ async def logout(response: Response, request: Request, db: AsyncSession = Depend
 
     response.delete_cookie(
         "access_token",
-        path="/",
+        path=get_settings().url_prefix or "/",
         httponly=True,
         samesite="lax",
         secure=settings.cookie_secure,

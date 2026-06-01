@@ -47,19 +47,20 @@ async def websocket_config(request: Request, user: User = Depends(get_current_us
     over HTTPS, so mixed-content errors don't break the browser client.
     """
     settings = get_settings()
-    url = settings.websocket_url
-    is_secure = (
+    scheme = "wss" if (
         request.url.scheme == "https"
         or request.headers.get("x-forwarded-proto", "").lower() == "https"
-    )
-    if is_secure and url.startswith("ws://"):
-        url = "wss://" + url[len("ws://") :]
-    return {
-        "status": "success",
-        "websocket_url": url,
-        "original_url": settings.websocket_url,
-        "is_secure": is_secure,
-    }
+    ) else "ws"
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+    prefix = settings.url_prefix  # "" or "/portfolio/openbull"
+    if prefix:
+        url = f"{scheme}://{host}{prefix}/wsproxy"
+    else:
+        # local/no-prefix: fall back to the configured direct URL
+        url = settings.websocket_url
+        if scheme == "wss" and url.startswith("ws://"):
+            url = "wss://" + url[len("ws://"):]
+    return {"status": "success", "websocket_url": url, "original_url": settings.websocket_url, "is_secure": scheme == "wss"}
 
 
 @router.get("/apikey")

@@ -180,6 +180,7 @@ app = FastAPI(
     description="Options Trading Platform for Indian Brokers",
     version="0.1.0",
     lifespan=lifespan,
+    root_path=settings.url_prefix,
 )
 
 app.state.limiter = limiter
@@ -312,3 +313,22 @@ app.include_router(playground_router)
 @app.get("/health")
 async def health():
     return {"status": "ok", "app": "OpenBull", "version": "0.1.0"}
+
+
+# Serve the built SPA. Registered LAST so all API routers above take
+# precedence; unmatched GETs return a static file or the SPA shell
+# (client-side routing). No-op when the dist bundle isn't present.
+from pathlib import Path
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if (_DIST / "index.html").exists():
+    app.mount("/assets", StaticFiles(directory=str(_DIST / "assets")), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def _spa(full_path: str):
+        candidate = _DIST / full_path
+        if full_path and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(_DIST / "index.html")

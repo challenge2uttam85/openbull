@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     # Database
     database_url: str = "postgresql+asyncpg://postgres:123456@localhost:5432/openbull"
 
+    # Sub-path the console is served under (e.g. /portfolio/openbull). Empty = root.
+    url_prefix: str = ""
+
     # Server
     backend_host: str = "127.0.0.1"
     backend_port: int = 8000

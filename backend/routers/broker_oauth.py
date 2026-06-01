@@ -224,7 +224,7 @@ async def angel_login(
         httponly=True,
         samesite="lax",
         secure=settings.cookie_secure,
-        path="/",
+        path=get_settings().url_prefix or "/",
     )
     return {"status": "success", "broker": "angel"}
 
@@ -450,7 +450,7 @@ async def _handle_oauth_callback(
         httponly=True,
         samesite="lax",
         secure=settings.cookie_secure,
-        path="/",
+        path=get_settings().url_prefix or "/",
     )
 
     logger.info("=== OAuth callback SUCCESS for %s, redirecting to dashboard ===", broker_name)
